@@ -1,0 +1,48 @@
+import express from 'express';
+import Book from './bookModel';
+import asyncHandler from 'express-async-handler';
+
+const router = express.Router(); // eslint-disable-line
+
+// Get the logged in user's books
+router.get('/', asyncHandler(async (req, res) => {
+    const books = await Book.find({ userId: req.user._id });
+    res.status(200).json(books);
+}));
+
+// Create a book
+router.post('/', asyncHandler(async (req, res) => {
+    const newBook = req.body;
+    newBook.userId = req.user._id;
+    const book = await Book(newBook).save();
+    res.status(201).json(book);
+}));
+
+// Update a book
+router.put('/:id', asyncHandler(async (req, res) => {
+    if (req.body._id) delete req.body._id;
+    const result = await Book.updateOne({
+        _id: req.params.id, 
+        userId: req.user._id, // only the user who owns a book entry gets to update it ( otherwise a user could just edit the uuid in browser and modify a book that isn't theirs)
+    }, req.body);
+    if (result.matchedCount) {
+        res.status(200).json({ code: 200, msg: 'Book Updated Successfully' });
+    } else {
+        res.status(404).json({ code: 404, msg: 'Unable to find Book' });
+    }
+}));
+
+// Delete a book
+router.delete('/:id', asyncHandler(async (req, res) => {
+    const result = await Book.deleteOne({
+        _id: req.params.id,
+        userId: req.user._id,
+    });
+    if (result.deletedCount) {
+        res.status(204).json();
+    } else {
+        res.status(404).json({ code: 404, msg: 'Unable to find Book' });
+    }
+}));
+
+export default router;
