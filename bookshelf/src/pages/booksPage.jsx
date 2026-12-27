@@ -1,9 +1,12 @@
 import Book from '../components/Book';
 import AddBookForm from '../components/AddBookForm';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { getBooks, addBook, deleteBook, updateBook } from "../api/bookshelf-api";
 import Grid from '@mui/material/Grid';
 import Container from '@mui/material/Container';
+import CircularProgress from '@mui/material/CircularProgress';
+import Alert from '@mui/material/Alert';
 
 const emptyForm = {
   title: "",
@@ -13,37 +16,29 @@ const emptyForm = {
 };
 
 function BooksPage() {
-
-  const [bookState, setBookState] = useState({ books: [] });
-
-  useEffect(() => {
-    getBooks().then(books => {
-      setBookState({ books: books });
-    });
-  }, []);
+// server data is the only source of truth, only server data displayed by react
+  const { data: books, isPending, isError, error } = useQuery({ 
+    queryKey: ['books'], // cache label 
+    queryFn: getBooks  // how to request data
+  });
 
   const [formState, setFormState] = useState(emptyForm);
 
+  //Both guards must sit below every hook, and above any use of books.
+  if (isPending) return <CircularProgress />;
+  if (isError) return <Alert severity="error">{error.message}</Alert>;
+
+  //Copy the book ( not mutate the cache) & put in the request body
   const statusChangeHandler = (bookIndex, newStatus) => {
-    const books = [...bookState.books];
-    books[bookIndex].status = newStatus;
-    updateBook(books[bookIndex]);
-    setBookState({ books });
+    updateBook({ ...books[bookIndex], status: newStatus });
   }
 
   const ratingChangeHandler = (bookIndex, newRating) => {
-    const books = [...bookState.books];
-    books[bookIndex].rating = newRating;
-    updateBook(books[bookIndex]);
-    setBookState({ books });
+    updateBook({ ...books[bookIndex], rating: newRating });
   }
 
   const deleteHandler = (bookIndex) => {
-    const books = [...bookState.books];
-    const id = books[bookIndex]._id;
-    books.splice(bookIndex, 1);
-    deleteBook(id);
-    setBookState({ books });
+    deleteBook(books[bookIndex]._id);
   }
 
   const formChangeHandler = (event) => {
@@ -70,12 +65,8 @@ function BooksPage() {
 
   const formSubmitHandler = async (event) => {
     event.preventDefault();
-    const books = bookState.books ? [...bookState.books] : [];
-    const form = { ...formState };
     // a book is rated from its card once finished, never on creation
-    const newBook = await addBook(form);
-    books.push(newBook);
-    setBookState({ books });
+    await addBook({ ...formState });
     setFormState(emptyForm);
   }
 
@@ -90,7 +81,7 @@ function BooksPage() {
             justifyContent: "center"
           }}
         >
-          {bookState.books.map((book, index) => (
+          {books.map((book, index) => (
             <Book
               title={book.title}
               author={book.author}

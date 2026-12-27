@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router";
 import LoginPage from "./pages/loginPage";
 import SignupPage from "./pages/signupPage";
@@ -8,23 +9,29 @@ import AuthContextProvider from "./contexts/authContext";
 import ProtectedRoutes from "./protectedRoutes";
 import './App.css';
 import Header from "./components/SiteHeader";
+
+//One client for the whole app - it owns the cache of server data.
+const queryClient = new QueryClient();
+
 const App = () => {
   return (
-    <BrowserRouter>
-      <AuthContextProvider>
-        <Header />
-        <Routes>
-          <Route path="/" element={< StartPage />} />
-          <Route path="/login" element={< LoginPage />} />
-          <Route path="/signup" element={< SignupPage />} />
-          <Route path="/profile" element={< ProfilePage />} />
-          <Route element={<ProtectedRoutes />}>
-            <Route path="/books" element={< BooksPage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
-      </AuthContextProvider>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthContextProvider>
+          <Header />
+          <Routes>
+            <Route path="/" element={< StartPage />} />
+            <Route path="/login" element={< LoginPage />} />
+            <Route path="/signup" element={< SignupPage />} />
+            <Route path="/profile" element={< ProfilePage />} />
+            <Route element={<ProtectedRoutes />}>
+              <Route path="/books" element={< BooksPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </AuthContextProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 };
 
