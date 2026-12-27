@@ -1,7 +1,7 @@
 import Book from '../components/Book';
 import AddBookForm from '../components/AddBookForm';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getBooks, addBook, deleteBook, updateBook } from "../api/bookshelf-api";
 import Grid from '@mui/material/Grid';
 import Container from '@mui/material/Container';
@@ -23,6 +23,29 @@ function BooksPage() {
   });
 
   const [formState, setFormState] = useState(emptyForm);
+  
+  const queryClient = useQueryClient();
+  const invalidateBooks = () => {
+    queryClient.invalidateQueries({ queryKey: ['books'] });
+  }
+
+  const addMutation = useMutation({
+    mutationFn: addBook,
+    onSuccess: () => {
+      invalidateBooks();
+      setFormState(emptyForm); //Only clear the form once the book has actually saved.
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: updateBook,
+    onSuccess: invalidateBooks
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteBook,
+    onSuccess: invalidateBooks
+  });
 
   //Both guards must sit below every hook, and above any use of books.
   if (isPending) return <CircularProgress />;
@@ -30,15 +53,15 @@ function BooksPage() {
 
   //Copy the book ( not mutate the cache) & put in the request body
   const statusChangeHandler = (bookIndex, newStatus) => {
-    updateBook({ ...books[bookIndex], status: newStatus });
+    updateMutation.mutate({ ...books[bookIndex], status: newStatus });
   }
 
   const ratingChangeHandler = (bookIndex, newRating) => {
-    updateBook({ ...books[bookIndex], rating: newRating });
+    updateMutation.mutate({ ...books[bookIndex], rating: newRating });
   }
 
   const deleteHandler = (bookIndex) => {
-    deleteBook(books[bookIndex]._id);
+    deleteMutation.mutate(books[bookIndex]._id);
   }
 
   const formChangeHandler = (event) => {
@@ -63,11 +86,9 @@ function BooksPage() {
     setFormState(form);
   }
 
-  const formSubmitHandler = async (event) => {
+  const formSubmitHandler = (event) => {
     event.preventDefault();
-    // a book is rated from its card once finished, never on creation
-    await addBook({ ...formState });
-    setFormState(emptyForm);
+    addMutation.mutate({ ...formState }); // a book is rated from its card once finished, never on creation
   }
 
   return (
@@ -113,6 +134,7 @@ function BooksPage() {
             submit={formSubmitHandler}
             change={formChangeHandler}
             values={formState}
+            submitting={addMutation.isPending}
           />
         </Grid>
       </Container>

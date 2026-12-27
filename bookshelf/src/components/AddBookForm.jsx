@@ -64,17 +64,19 @@ const AddBookForm = (props) => {
       </div>
 
       <div>
+        {/* a second click while the POST is in flight would add the book twice */}
         <Button
           type="submit"
           variant="contained"
           color="primary"
+          disabled={props.submitting}
           sx={{
             m: 1,
             p: 1,
             width: '95%'
           }}
         >
-          Add Book
+          {props.submitting ? "Adding..." : "Add Book"}
         </Button>
       </div>
     </Box>
