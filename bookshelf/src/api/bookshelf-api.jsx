@@ -1,6 +1,8 @@
-export const getTasks = async () => {
+const BASE_URL = 'http://localhost:8080';
+
+export const getBooks = async () => {
     const response = await fetch(
-        `http://localhost:8080/api/tasks`, {
+        `${BASE_URL}/api/books`, {
             headers: {
                 'Authorization': window.localStorage.getItem('token')
             }
@@ -9,9 +11,9 @@ export const getTasks = async () => {
     return response.json();
 };
 
-export const addTask = async(data) => {
+export const addBook = async (data) => {
     const res = await fetch(
-        `http://localhost:8080/api/tasks`,
+        `${BASE_URL}/api/books`,
         {
             method: 'POST',
             headers: {
@@ -21,12 +23,12 @@ export const addTask = async(data) => {
             body: JSON.stringify(data)
         }
     )
-        return res.json();
+    return res.json();
 };
 
-export const deleteTask = async (id) => {
-    const res =  fetch(
-        `http://localhost:8080/api/tasks/${id}`,
+export const deleteBook = async (id) => {
+    const res = fetch(
+        `${BASE_URL}/api/books/${id}`,
         {
             method: 'DELETE',
             headers: {
@@ -37,9 +39,9 @@ export const deleteTask = async (id) => {
     return res;
 };
 
-export const updateTask = async (data) => {
+export const updateBook = async (data) => {
     const res = await fetch(
-        `http://localhost:8080/api/tasks/${data._id}`,
+        `${BASE_URL}/api/books/${data._id}`,
         {
             method: 'PUT',
             headers: {
@@ -49,11 +51,11 @@ export const updateTask = async (data) => {
             body: JSON.stringify(data)
         }
     )
-        return res.json();
+    return res.json();
 };
 
 export const login = async (username, password) => {
-    const response = await fetch('http://localhost:8080/api/users', {
+    const response = await fetch(`${BASE_URL}/api/users`, {
         headers: {
             'Content-Type': 'application/json'
         },
@@ -64,7 +66,7 @@ export const login = async (username, password) => {
 };
 
 export const signup = async (username, password) => {
-    const response = await fetch('http://localhost:8080/api/users?action=register', {
+    const response = await fetch(`${BASE_URL}/api/users?action=register`, {
         headers: {
             'Content-Type': 'application/json'
         },

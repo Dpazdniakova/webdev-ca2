@@ -32,6 +32,7 @@
   },
   "scripts": {
     "start": "babel-node bookshelf-api/index.js",
-    "dev": "nodemon --exec npm start"
+    "dev": "nodemon --exec npm start",
+    "lint": "eslint bookshelf-api"
   }
 }
