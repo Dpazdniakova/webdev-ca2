@@ -1,5 +1,19 @@
 const BASE_URL = 'http://localhost:8080';
 
+//React query's mutation onSucess treats any response (even 400 or a 500) as a successful request.
+const checkStatus = async (response) => {
+    if (response.ok) return;
+
+    let message = `${response.status} ${response.statusText}`;
+    try {
+        const body = await response.json();
+        if (body.msg) message = body.msg;
+    } catch {
+        //the API did not send JSON, keep the status line as the message
+    }
+    throw new Error(message);
+};
+
 export const getBooks = async () => {
     const response = await fetch(
         `${BASE_URL}/api/books`, {
@@ -8,6 +22,7 @@ export const getBooks = async () => {
             }
         }
     )
+    await checkStatus(response);
     return response.json();
 };
 
@@ -23,11 +38,12 @@ export const addBook = async (data) => {
             body: JSON.stringify(data)
         }
     )
+    await checkStatus(res);
     return res.json();
 };
 
 export const deleteBook = async (id) => {
-    const res = fetch(
+    const res = await fetch(
         `${BASE_URL}/api/books/${id}`,
         {
             method: 'DELETE',
@@ -36,7 +52,7 @@ export const deleteBook = async (id) => {
             }
         }
     )
-    return res;
+    await checkStatus(res);
 };
 
 export const updateBook = async (data) => {
@@ -51,6 +67,7 @@ export const updateBook = async (data) => {
             body: JSON.stringify(data)
         }
     )
+    await checkStatus(res);
     return res.json();
 };
 
