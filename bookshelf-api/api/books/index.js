@@ -45,4 +45,16 @@ router.delete('/:id', asyncHandler(async (req, res) => {
     }
 }));
 
+// get a book
+router.get('/:id', asyncHandler(async (req, res) => {
+    const book = await Book.findOne({
+        _id: req.params.id,
+        userId: req.user._id
+    });
+    if (!book) {
+        return res.status(404).json({ code: 404, msg: 'Unable to find Book' });
+    }
+    res.status(200).json(book);
+}));
+
 export default router;

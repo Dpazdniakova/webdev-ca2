@@ -26,6 +26,18 @@ export const getBooks = async () => {
     return response.json();
 };
 
+export const getBook = async (id) => {
+    const response = await fetch(
+        `${BASE_URL}/api/books/${id}`, {
+            headers: {
+                'Authorization': window.localStorage.getItem('token')
+            }
+        }
+    )
+    await checkStatus(response);
+    return response.json();
+};
+
 export const addBook = async (data) => {
     const res = await fetch(
         `${BASE_URL}/api/books`,

@@ -104,6 +104,7 @@ function BooksPage() {
         >
           {books.map((book, index) => (
             <Book
+              id={book._id}
               title={book.title}
               author={book.author}
               status={book.status}

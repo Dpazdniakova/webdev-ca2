@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -22,7 +23,11 @@ const Book = (props) => {
                 }}
             >
                 <CardHeader
-                    title={props.title}
+                    title={
+                        <Link to={`/books/${props.id}`}>
+                            {props.title}
+                        </Link>
+                    }
                     sx={{
                         backgroundColor: 'white',
                         borderRadius: '3px',
