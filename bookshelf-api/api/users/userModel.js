@@ -5,7 +5,9 @@ const Schema = mongoose.Schema;
 
 const UserSchema = new Schema({
   username: { type: String, unique: true, required: true},
-  password: {type: String, required: true }
+  password: {type: String, required: true },
+  // an array of references to books by ID
+  favourites: [{ type: Schema.Types.ObjectId, ref: 'Book' }]
 });
 
 UserSchema.pre('save', async function() {

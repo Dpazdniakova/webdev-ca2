@@ -1,8 +1,44 @@
 import express from 'express';
 import Book from './bookModel';
+import User from '../users/userModel';
 import asyncHandler from 'express-async-handler';
 
 const router = express.Router(); // eslint-disable-line
+
+// Get the logged in user's favourite books
+router.get('/list', asyncHandler(async (req, res) => {
+    // populate follows the ref and swaps the ids for the real book documents
+    const user = await User.findById(req.user._id).populate('favourites');
+    res.status(200).json(user.favourites);
+}));
+
+// Add a book to the favourites
+router.post('/list', asyncHandler(async (req, res) => {
+    // you may only star a book you own 
+    const book = await Book.findOne({
+        _id: req.body.bookId,
+        userId: req.user._id
+    });
+    if (!book) {
+        return res.status(404).json({ code: 404, msg: 'Unable to find Book' });
+    }
+    // $addToSet adds the id only if it is not already in the array
+    await User.updateOne(
+        { _id: req.user._id },
+        { $addToSet: { favourites: book._id } }
+    );
+    res.status(200).json({ code: 200, msg: 'Added to favourites' });
+}));
+
+// Remove a book from the favourites
+router.delete('/list/:id', asyncHandler(async (req, res) => {
+    // $pull removes every copy of the value from the array
+    await User.updateOne(
+        { _id: req.user._id },
+        { $pull: { favourites: req.params.id } }
+    );
+    res.status(200).json({ code: 200, msg: 'Removed from favourites' });
+}));
 
 // Get the logged in user's books
 router.get('/', asyncHandler(async (req, res) => {
