@@ -12,6 +12,17 @@ import authenticate from './authenticate';
 dotenv.config();
 
 const errHandler = (err, req, res, next) => {
+  // Mongoose rejected the data. That is the client's fault, not a server fault, so it gets a 400 and the validators' own messages. 
+  if (err.name === 'ValidationError') {
+    const messages = Object.values(err.errors).map((e) => e.message);
+    return res.status(400).json({ code: 400, msg: messages.join(', ') });
+  }
+
+  // An id that is not a valid ObjectId - no document could ever match it 
+  if (err.name === 'CastError') {
+    return res.status(404).json({ code: 404, msg: 'Unable to find Book' });
+  }
+
   /* if the error in development then send stack trace to display whole error,
   if it's in production then just send error message  */
   if(process.env.NODE_ENV === 'production') {

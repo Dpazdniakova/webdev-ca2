@@ -57,7 +57,12 @@ function BooksPage() {
 
   //Copy the book ( not mutate the cache) & put in the request body
   const statusChangeHandler = (bookIndex, newStatus) => {
-    updateMutation.mutate({ ...books[bookIndex], status: newStatus });
+    const updated = { ...books[bookIndex], status: newStatus };
+    //un-finishing a book drops its rating, which the API would otherwise reject
+    if (newStatus !== 'Finished') {
+      updated.rating = null;
+    }
+    updateMutation.mutate(updated);
   }
 
   const ratingChangeHandler = (bookIndex, newRating) => {
@@ -150,6 +155,18 @@ function BooksPage() {
           py: 6,
         }}
       >
+        {addMutation.isError && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {addMutation.error.message}
+          </Alert>
+        )}
+
+        {updateMutation.isError && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {updateMutation.error.message}
+          </Alert>
+        )}
+
         <Grid container sx={{
           justifyContent: "center"
         }}>

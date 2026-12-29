@@ -56,7 +56,12 @@ const BookForm = (props) => {
 
   //One handler for every named input, instead of a case per field
   const changeHandler = (event) => {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    const next = { ...form, [event.target.name]: event.target.value };
+    //un-finishing a book drops its rating, otherwise it's deadlocked because of UI
+    if (event.target.name === 'status' && event.target.value !== 'Finished') {
+      next.rating = null;
+    }
+    setForm(next);
   }
 
   const saveHandler = (event) => {

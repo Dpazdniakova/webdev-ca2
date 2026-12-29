@@ -24,16 +24,21 @@ router.post('/', asyncHandler(async (req, res) => {
 
 // Update a book
 router.put('/:id', asyncHandler(async (req, res) => {
-    if (req.body._id) delete req.body._id;
-    const result = await Book.updateOne({
-        _id: req.params.id, 
-        userId: req.user._id, // only the user who owns a book entry gets to update it ( otherwise a user could just edit the uuid in browser and modify a book that isn't theirs)
-    }, req.body);
-    if (result.matchedCount) {
-        res.status(200).json({ code: 200, msg: 'Book Updated Successfully' });
-    } else {
-        res.status(404).json({ code: 404, msg: 'Unable to find Book' });
+    // only the user who owns a book entry gets to update it ( otherwise a user could just edit the uuid in browser and modify a book that isn't theirs)
+    const book = await Book.findOne({
+        _id: req.params.id,
+        userId: req.user._id,
+    });
+    if (!book) {
+        return res.status(404).json({ code: 404, msg: 'Unable to find Book' });
     }
+    // the body must never reassign a book's identity or its owner for safety reasons
+    delete req.body._id;
+    delete req.body.userId;
+    // load, change, save so every validator runs exactly as it does on create
+    Object.assign(book, req.body);
+    await book.save();
+    res.status(200).json(book);
 }));
 
 // Delete a book
