@@ -1,12 +1,14 @@
 import Book from '../components/Book';
 import AddBookForm from '../components/AddBookForm';
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { getBooks, addBook, deleteBook, updateBook } from "../api/bookshelf-api";
 import Grid from '@mui/material/Grid';
 import Container from '@mui/material/Container';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 const emptyForm = {
   title: "",
@@ -17,9 +19,11 @@ const emptyForm = {
 
 function BooksPage() {
 // server data is the only source of truth, only server data displayed by react
-  const { data: books, isPending, isError, error } = useQuery({ 
-    queryKey: ['books'], // cache label 
-    queryFn: getBooks  // how to request data
+  const [status, setStatus] = useState('');
+
+  const { data: books, isPending, isError, error } = useQuery({
+    queryKey: ['books', status], 
+    queryFn: () => getBooks(status) // how to request data
   });
 
   const [formState, setFormState] = useState(emptyForm);
@@ -91,10 +95,28 @@ function BooksPage() {
     addMutation.mutate({ ...formState }); // a book is rated from its card once finished, never on creation
   }
 
+  //clicking the button that is already active would otherwise hand null
+  const statusFilterHandler = (event, newStatus) => {
+    if (newStatus !== null) setStatus(newStatus);
+  }
+
   return (
     <>
       {/* Book Card Grid */}
       <Container maxWidth="md" component="main">
+        {/* Status filter */}
+        <ToggleButtonGroup
+          exclusive
+          value={status}
+          onChange={statusFilterHandler}
+          sx={{ display: 'flex', justifyContent: 'center', mb: 4 }}
+        >
+          <ToggleButton value="">All</ToggleButton>
+          <ToggleButton value="To read">To read</ToggleButton>
+          <ToggleButton value="Reading">Reading</ToggleButton>
+          <ToggleButton value="Finished">Finished</ToggleButton>
+        </ToggleButtonGroup>
+
         <Grid
           container
           spacing={5}

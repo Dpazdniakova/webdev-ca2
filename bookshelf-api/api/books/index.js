@@ -6,7 +6,11 @@ const router = express.Router(); // eslint-disable-line
 
 // Get the logged in user's books
 router.get('/', asyncHandler(async (req, res) => {
-    const books = await Book.find({ userId: req.user._id });
+    const filter = { userId: req.user._id };
+    if (req.query.status) { // optionally, status filtering 
+        filter.status = req.query.status;
+    }
+    const books = await Book.find(filter);
     res.status(200).json(books);
 }));
 

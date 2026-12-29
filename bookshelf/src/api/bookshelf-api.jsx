@@ -14,9 +14,10 @@ const checkStatus = async (response) => {
     throw new Error(message);
 };
 
-export const getBooks = async () => {
+export const getBooks = async (status) => {
+    const query = status ? `?status=${status}` : '';
     const response = await fetch(
-        `${BASE_URL}/api/books`, {
+        `${BASE_URL}/api/books${query}`, {
             headers: {
                 'Authorization': window.localStorage.getItem('token')
             }
