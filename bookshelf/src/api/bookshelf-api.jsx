@@ -84,6 +84,50 @@ export const updateBook = async (data) => {
     return res.json();
 };
 
+//The favourites list. 
+export const getFavourites = async () => {
+    const res = await fetch(
+        `${BASE_URL}/api/books/list`, {
+            headers: {
+                'Authorization': window.localStorage.getItem('token')
+            }
+        }
+    )
+    await checkStatus(res);
+    return res.json();
+};
+
+export const addFavourite = async (bookId) => {
+    const res = await fetch(
+        `${BASE_URL}/api/books/list`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': window.localStorage.getItem('token')
+            },
+            //the id goes in the body
+            body: JSON.stringify({ bookId: bookId })
+        }
+    )
+    await checkStatus(res);
+    return res.json();
+};
+
+export const removeFavourite = async (bookId) => {
+    const res = await fetch(
+        `${BASE_URL}/api/books/list/${bookId}`,
+        {
+            method: 'DELETE',
+            headers: {
+                'Authorization': window.localStorage.getItem('token')
+            }
+        }
+    )
+    await checkStatus(res);
+    return res.json();
+};
+
 export const login = async (username, password) => {
     const response = await fetch(`${BASE_URL}/api/users`, {
         headers: {
