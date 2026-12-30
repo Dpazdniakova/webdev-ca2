@@ -4,6 +4,7 @@ import LoginPage from "./pages/loginPage";
 import SignupPage from "./pages/signupPage";
 import BooksPage from "./pages/booksPage";
 import BookPage from "./pages/bookPage";
+import FavouritesPage from "./pages/favouritesPage";
 import StartPage from "./pages/startPage";
 import ProfilePage from "./pages/profilePage";
 import AuthContextProvider from "./contexts/authContext";
@@ -30,6 +31,7 @@ const App = () => {
               <Route element={<ProtectedRoutes />}>
                 <Route path="/books" element={< BooksPage />} />
                 <Route path="/books/:id" element={< BookPage />} />
+                <Route path="/favourites" element={< FavouritesPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>

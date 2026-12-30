@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useParams, useNavigate, Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getBook, updateBook, deleteBook } from '../api/bookshelf-api';
+import { FavouritesContext } from '../contexts/favouritesContext';
+import IconButton from '@mui/material/IconButton';
+import StarIcon from '@mui/icons-material/Star';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
 import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -33,6 +37,8 @@ const BookForm = (props) => {
   const book = props.book;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isFavourite, addToFavourites, removeFromFavourites } = useContext(FavouritesContext);
+  const starred = isFavourite(book._id);
 
   //The inputs edit a local copy & the cached book itself stays read-only
   const [form, setForm] = useState(book);
@@ -72,9 +78,18 @@ const BookForm = (props) => {
   return (
     <Container maxWidth="sm" component="main" sx={{ my: 4 }}>
 
-      <Typography variant="h4" gutterBottom>
-        {book.title}
-      </Typography>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
+        <Typography variant="h4">
+          {book.title}
+        </Typography>
+        <IconButton
+          onClick={() => starred
+            ? removeFromFavourites(book._id)
+            : addToFavourites(book._id)}
+        >
+          {starred ? <StarIcon color="warning" /> : <StarBorderIcon />}
+        </IconButton>
+      </Stack>
 
       <Stack component="form" spacing={3} onSubmit={saveHandler}>
         <TextField
